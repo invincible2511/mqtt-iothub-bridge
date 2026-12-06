@@ -16,17 +16,25 @@ import java.util.concurrent.TimeUnit;
 public class MqttToIotHubBridge {
 
 	// ================== CONFIG ==================
-	private static final String IOT_HUB_DEVICE_CONNECTION_STRING = "HostName=<hostname>.azure-devices.net;DeviceId=Socomech;SharedAccessKey=<sharedAccessKey>";
+	private static final String IOT_HUB_DEVICE_CONNECTION_STRING = requiredEnv("IOT_HUB_DEVICE_CONNECTION_STRING");
 	private static final Logger logger = LoggerFactory.getLogger(MqttToIotHubBridge.class);
-	
-	private static final String MQTT_BROKER = "<MQTT Broker>";
-	private static final String MQTT_TOPIC = "<Topic>";
-	private static final String MQTT_USERNAME = "Username";
-	private static final String MQTT_PASSWORD = "CHANGE_ME";
+
+	private static final String MQTT_BROKER = requiredEnv("MQTT_BROKER");
+	private static final String MQTT_TOPIC = requiredEnv("MQTT_TOPIC");
+	private static final String MQTT_USERNAME = requiredEnv("MQTT_USERNAME");
+	private static final String MQTT_PASSWORD = requiredEnv("MQTT_PASSWORD");
 
 	private static final int SEND_INTERVAL_SECONDS = 30;
 
 	private static volatile String lastPayload = null;
+
+	private static String requiredEnv(String name) {
+		String value = System.getenv(name);
+		if (value == null || value.isEmpty()) {
+			throw new IllegalStateException("Missing environment variable " + name);
+		}
+		return value;
+	}
 
 	public static void main(String[] args) {
 		try {
